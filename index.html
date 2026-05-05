@@ -3,348 +3,106 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Rubik's Cube ~ GpSir_Era </title>
+    <title>Neon Cube: Fixed & Final // GpSir_Era</title>
     <style>
         :root {
-            --primary: #00f3ff;
-            --secondary: #bc13fe;
-            --bg: #050510;
-            --glass: rgba(255, 255, 255, 0.05);
-            --border: rgba(255, 255, 255, 0.1);
+            --neon: #00f3ff;
+            --accent: #bc13fe;
+            --glass: rgba(10, 10, 20, 0.85);
+            --border: rgba(0, 243, 255, 0.4);
         }
 
-        body {
-            margin: 0;
-            overflow: hidden;
-            font-family: 'Segoe UI', sans-serif;
-            background-color: var(--bg);
-            color: #fff;
-        }
+        body { margin: 0; overflow: hidden; background: #000; font-family: 'Inter', sans-serif; color: #fff; }
 
-        /* HUD Overlay */
-        #hud {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            padding: 20px;
-            box-sizing: border-box;
+        /* HUD */
+        #top-hud {
+            position: absolute; top: 20px; left: 20px; right: 20px;
+            display: flex; justify-content: space-between; align-items: center;
+            pointer-events: none; z-index: 100;
         }
+        .logo { font-weight: 900; text-transform: uppercase; border-left: 4px solid var(--neon); padding-left: 12px; }
+        .move-pill { background: var(--glass); padding: 8px 20px; border-radius: 12px; border: 1px solid var(--border); font-family: monospace; color: var(--neon); }
 
-        /* Top Bar */
-        .top-bar {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
+        /* SIDE DOCK & PANELS */
+        #side-dock { position: absolute; left: 20px; top: 45%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 15px; z-index: 100; }
+        .dock-btn { width: 50px; height: 50px; border-radius: 12px; background: var(--glass); border: 1px solid var(--border); color: #fff; cursor: pointer; font-size: 1.2rem; }
+        
+        .cyber-panel {
+            position: absolute; left: 80px; top: 45%; transform: translateY(-50%);
+            background: var(--glass); border: 1px solid var(--border); border-radius: 15px;
+            padding: 15px; display: none; flex-direction: column; gap: 10px; min-width: 180px; z-index: 101;
         }
+        .cyber-panel.active { display: flex; }
+        .lvl-btn { padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid transparent; color: #fff; border-radius: 8px; cursor: pointer; text-align: left; }
+        .lvl-btn:hover { border-color: var(--neon); background: rgba(0,243,255,0.1); }
 
-        .stats-panel {
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            padding: 15px 25px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            text-align: right;
-            box-shadow: 0 0 20px rgba(0, 243, 255, 0.1);
+        /* LARGE CONTROLLER */
+        #bottom-area {
+            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%);
+            display: flex; gap: 20px; align-items: center; z-index: 100;
         }
+        .grid-ctrl {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+            background: var(--glass); padding: 12px; border-radius: 20px; border: 1px solid var(--border);
+        }
+        .key { width: 55px; height: 55px; border-radius: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-weight: bold; cursor: pointer; font-size: 1.1rem; }
+        .key:hover { background: var(--neon); color: #000; box-shadow: 0 0 15px var(--neon); }
 
-        .stat-row {
-            display: flex;
-            justify-content: flex-end;
-            gap: 15px;
-            margin-bottom: 5px;
-            font-size: 0.9rem;
-            color: #aaa;
-        }
+        .btn-main { padding: 15px 25px; border-radius: 12px; background: var(--glass); border: 1px solid var(--border); color: var(--neon); font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        .btn-main:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
 
-        .stat-value {
-            color: #fff;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            font-size: 1.2rem;
-            min-width: 60px;
+        #victory {
+            position: absolute; top: -100px; left: 50%; transform: translateX(-50%);
+            background: var(--neon); color: #000; padding: 15px 40px; border-radius: 50px;
+            font-weight: 900; transition: 0.5s; z-index: 1000;
         }
-
-        .timer {
-            color: var(--primary);
-            font-size: 1.5rem;
-            text-shadow: 0 0 10px var(--primary);
-        }
-
-        h1 {
-            margin: 0;
-            font-weight: 800;
-            font-style: italic;
-            background: linear-gradient(to right, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            filter: drop-shadow(0 0 10px rgba(188, 19, 254, 0.5));
-        }
-
-        /* Visual Controls with Hide/Show */
-        .visual-container {
-            position: absolute;
-            top: 50%;
-            right: 20px;
-            transform: translateY(-50%);
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 10px;
-            pointer-events: auto;
-        }
-
-        .visual-controls {
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            padding: 20px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            transition: all 0.3s ease;
-            opacity: 1;
-            transform: translateX(0);
-        }
-
-        .visual-controls.hidden {
-            opacity: 0;
-            transform: translateX(20px);
-            pointer-events: none;
-        }
-
-        .toggle-btn {
-            background: var(--glass);
-            border: 1px solid var(--primary);
-            color: var(--primary);
-            padding: 5px 12px;
-            font-size: 0.7rem;
-            border-radius: 20px;
-            cursor: pointer;
-            backdrop-filter: blur(5px);
-        }
-
-        .slider-group {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .slider-group label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            color: var(--primary);
-            letter-spacing: 1px;
-        }
-
-        input[type=range] {
-            cursor: pointer;
-            width: 120px;
-        }
-
-        #instruction-text {
-            position: absolute;
-            top: 20%;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(0,0,0,0.6);
-            padding: 10px 20px;
-            border-radius: 20px;
-            border: 1px solid var(--primary);
-            font-size: 0.9rem;
-            color: var(--primary);
-            transition: opacity 1s;
-        }
-
-        /* Controls */
-        .controls-area {
-            pointer-events: auto;
-            display: flex;
-            gap: 20px;
-            align-items: flex-end;
-            justify-content: space-between;
-            width: 100%;
-        }
-
-        .control-panel {
-            background: var(--glass);
-            backdrop-filter: blur(10px);
-            padding: 15px;
-            border-radius: 16px;
-            border: 1px solid var(--border);
-        }
-
-        button {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid var(--border);
-            color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.2s;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            font-size: 0.8rem;
-        }
-
-        button:hover {
-            background: var(--primary);
-            color: #000;
-            box-shadow: 0 0 15px var(--primary);
-            transform: translateY(-2px);
-        }
-
-        button.solve-btn:hover {
-            background: var(--secondary);
-            box-shadow: 0 0 15px var(--secondary);
-        }
-
-        .keyboard-hints {
-            font-size: 0.75rem;
-            color: #666;
-            margin-top: 10px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 5px;
-        }
-        .key {
-            display: inline-block;
-            background: rgba(255,255,255,0.1);
-            padding: 2px 6px;
-            border-radius: 4px;
-            color: #fff;
-            font-family: monospace;
-        }
-
-        .grid-controls {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 5px;
-        }
-        .mini-btn {
-            padding: 8px 0;
-            font-size: 0.7rem;
-        }
-
-        #win-modal {
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.8);
-            background: rgba(0, 0, 0, 0.9);
-            border: 2px solid var(--primary);
-            padding: 40px;
-            text-align: center;
-            border-radius: 20px;
-            opacity: 0;
-            pointer-events: none;
-            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            box-shadow: 0 0 50px rgba(0, 243, 255, 0.3);
-            z-index: 100;
-        }
-        #win-modal.active {
-            opacity: 1;
-            pointer-events: auto;
-            transform: translate(-50%, -50%) scale(1);
-        }
-
-        @media (max-width: 768px) {
-            .hide-mobile { display: none; }
-            h1 { font-size: 1.2rem; }
-            .controls-area { flex-direction: column; align-items: center; }
-            .visual-container { right: 10px; scale: 0.8; }
-        }
+        #victory.active { top: 30px; }
     </style>
-    
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-            }
-        }
-    </script>
 </head>
 <body>
-    <div id="canvas-container"></div>
+    <div id="victory">✨ CONGRATULATIONS ✨</div>
 
-    <div id="hud">
-        <div id="instruction-text">Adjust to change the frame by Zoom in or Out</div>
-
-        <div class="top-bar">
-            <div>
-                <h1>Neon Cube by GpSir_Era</h1>
-                <div style="font-size: 0.8rem; opacity: 0.6;">Interactive 3D Puzzle</div>
-            </div>
-            <div class="stats-panel">
-                <div class="stat-row">
-                    <span>MOVES</span>
-                    <span class="stat-value" id="move-count">0</span>
-                </div>
-                <div class="stat-value timer" id="timer">00:00</div>
-            </div>
-        </div>
-
-        <div class="visual-container">
-            <button class="toggle-btn" id="toggle-visuals">VISUALS ▲</button>
-            <div class="visual-controls" id="visual-panel">
-                <div class="slider-group">
-                    <label>Brightness</label>
-                    <input type="range" id="brightness-slider" min="0.1" max="3" step="0.1" value="1.2">
-                </div>
-                <div class="slider-group">
-                    <label>Zoom</label>
-                    <input type="range" id="zoom-slider" min="3" max="15" step="0.1" value="8">
-                </div>
-            </div>
-        </div>
-
-        <div class="controls-area">
-            <div class="control-panel">
-                <div style="display:flex; gap:10px; margin-bottom:10px;">
-                    <button id="btn-shuffle">SHUFFLE</button>
-                    <button id="btn-solve" class="solve-btn">AUTO SOLVE</button>
-                </div>
-                <div class="keyboard-hints hide-mobile">
-                    <div><span class="key">Q</span>/<span class="key">W</span> Rotate X</div>
-                    <div><span class="key">A</span>/<span class="key">S</span> Rotate Y</div>
-                    <div><span class="key">Z</span>/<span class="key">X</span> Rotate Z</div>
-                </div>
-            </div>
-
-            <div class="control-panel">
-                <div style="text-align:center; margin-bottom:5px; font-size:0.7rem; color:#aaa; text-transform:uppercase;">Manual Override</div>
-                <div class="grid-controls">
-                    <button class="mini-btn" data-axis="y" data-layer="-1" data-dir="1">L</button>
-                    <button class="mini-btn" data-axis="y" data-layer="0" data-dir="1">M</button>
-                    <button class="mini-btn" data-axis="y" data-layer="1" data-dir="-1">R</button>
-                    
-                    <button class="mini-btn" data-axis="x" data-layer="-1" data-dir="-1">U</button>
-                    <button class="mini-btn" data-axis="x" data-layer="0" data-dir="1">E</button>
-                    <button class="mini-btn" data-axis="x" data-layer="1" data-dir="1">D</button>
-                    
-                    <button class="mini-btn" data-axis="z" data-layer="-1" data-dir="1">F</button>
-                    <button class="mini-btn" data-axis="z" data-layer="0" data-dir="1">S</button>
-                    <button class="mini-btn" data-axis="z" data-layer="1" data-dir="-1">B</button>
-                </div>
-            </div>
-        </div>
+    <div id="top-hud">
+        <div class="logo">NEON CUBE<span>FIXED V3 // GPSIR_ERA</span></div>
+        <div class="move-pill">MOVES: <span id="m-count">0</span></div>
     </div>
 
-    <div id="win-modal">
-        <h2 class="win-title" style="font-size: 3rem; color: var(--primary); margin: 0 0 10px; text-transform: uppercase;">SOLVED!</h2>
-        <p>Your Time: <span id="final-time">00:00</span></p>
-        <button onclick="document.getElementById('win-modal').classList.remove('active')">PLAY AGAIN</button>
+    <div id="side-dock">
+        <button class="dock-btn" id="btn-set">⚙️</button>
+        <button class="dock-btn" id="btn-lvl">📊</button>
     </div>
+
+    <div class="cyber-panel" id="pan-set">
+        <label style="font-size:0.7rem; color:var(--neon)">GLOW</label>
+        <input type="range" id="bloom-in" min="0.1" max="2" step="0.1" value="0.3">
+        <label style="font-size:0.7rem; color:var(--neon); margin-top:10px;">ZOOM</label>
+        <input type="range" id="zoom-in" min="8" max="20" step="0.5" value="13">
+    </div>
+
+    <div class="cyber-panel" id="pan-lvl">
+        <button class="lvl-btn" onclick="shuffleCube(5)">⚡ Easy</button>
+        <button class="lvl-btn" onclick="shuffleCube(20)">🌀 Normal</button>
+        <button class="lvl-btn" onclick="shuffleCube(40)">🔥 Hard</button>
+    </div>
+
+    <div id="bottom-area">
+        <div class="grid-ctrl">
+            <button class="key" onclick="rotateLayer('y', -1, 1)">L</button>
+            <button class="key" onclick="rotateLayer('y', 0, 1)">M</button>
+            <button class="key" onclick="rotateLayer('y', 1, -1)">R</button>
+            <button class="key" onclick="rotateLayer('x', -1, -1)">U</button>
+            <button class="key" onclick="rotateLayer('x', 0, 1)">E</button>
+            <button class="key" onclick="rotateLayer('x', 1, 1)">D</button>
+            <button class="key" onclick="rotateLayer('z', -1, 1)">F</button>
+            <button class="key" onclick="rotateLayer('z', 0, 1)">S</button>
+            <button class="key" onclick="rotateLayer('z', 1, -1)">B</button>
+        </div>
+        <button class="btn-main" id="solve-btn">Solve</button>
+    </div>
+
+    <script type="importmap">
+        { "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+    </script>
 
     <script type="module">
         import * as THREE from 'three';
@@ -354,337 +112,119 @@
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
-        // Timer for instruction
-        setTimeout(() => {
-            const instr = document.getElementById('instruction-text');
-            if(instr) instr.style.opacity = '0';
-        }, 15000);
-
-        // Toggle UI Script
-        const toggleBtn = document.getElementById('toggle-visuals');
-        const visualPanel = document.getElementById('visual-panel');
-        toggleBtn.addEventListener('click', () => {
-            visualPanel.classList.toggle('hidden');
-            toggleBtn.textContent = visualPanel.classList.contains('hidden') ? 'VISUALS ▼' : 'VISUALS ▲';
-        });
-
-        const STATE = {
-            moves: 0,
-            isSolving: false,
-            isShuffling: false,
-            isAnimating: false,
-            gameActive: false,
-            startTime: 0,
-            timerInterval: null
-        };
-
-        const SETTINGS = {
-            cubeSize: 1,
-            spacing: 0.05,
-            animSpeed: 250,
-            shuffleSpeed: 80,
-            colors: {
-                base: 0x050505,
-                R: 0xff0055, 
-                L: 0xffaa00, 
-                U: 0xffffff, 
-                D: 0xffd500, 
-                F: 0x00ffaa, 
-                B: 0x00aaff  
-            }
-        };
-
-        let moveHistory = [];
-        const cubies = [];
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        
-        function playSound(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gainNode = audioCtx.createGain();
-            osc.connect(gainNode);
-            gainNode.connect(audioCtx.destination);
-            if (type === 'move') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
-                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.15);
-            } else if (type === 'win') {
-                [261.63, 329.63, 392.00, 523.25].forEach((freq, i) => {
-                    const o = audioCtx.createOscillator();
-                    const g = audioCtx.createGain();
-                    o.type = 'triangle';
-                    o.frequency.value = freq;
-                    o.connect(g);
-                    g.connect(audioCtx.destination);
-                    g.gain.setValueAtTime(0, audioCtx.currentTime);
-                    g.gain.linearRampToValueAtTime(0.05, audioCtx.currentTime + 0.1);
-                    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 2);
-                    o.start(audioCtx.currentTime + i * 0.1);
-                    o.stop(audioCtx.currentTime + 2);
-                });
-            }
-        }
-
-        const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x050510, 0.035);
-
-        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
-        camera.position.set(6, 4, 6);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth/window.innerHeight, 0.1, 1000);
+        camera.position.set(13, 10, 13);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        container.appendChild(renderer.domElement);
-
-        const controls = new OrbitControls(camera, renderer.domElement);
-        controls.enableDamping = true;
-        controls.autoRotate = true;
-        controls.autoRotateSpeed = 0.5;
-        controls.enablePan = false;
+        document.body.appendChild(renderer.domElement);
 
         const composer = new EffectComposer(renderer);
         composer.addPass(new RenderPass(scene, camera));
-        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.4, 0.85);
-        composer.addPass(bloomPass);
+        const bloom = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.3, 0.1, 0.8);
+        composer.addPass(bloom);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
 
-        scene.add(new THREE.AmbientLight(0xffffff, 0.1));
-        const lights = [
-            { pos: [10, 0, 0], col: 0xff0055 },
-            { pos: [-10, 0, 0], col: 0x00aaff },
-            { pos: [0, 10, 0], col: 0xffffff },
-            { pos: [0, -10, 0], col: 0xbc13fe },
-            { pos: [0, 0, 10], col: 0x00ffaa },
-        ];
-        lights.forEach(l => {
-            const light = new THREE.PointLight(l.col, 500, 50);
-            light.position.set(...l.pos);
-            scene.add(light);
-        });
-
-        const particlesGeometry = new THREE.BufferGeometry();
-        const posArray = new Float32Array(1500 * 3);
-        for(let i = 0; i < 1500 * 3; i++) posArray[i] = (Math.random() - 0.5) * 40;
-        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
-        const starField = new THREE.Points(particlesGeometry, new THREE.PointsMaterial({
-            size: 0.03, color: 0xffffff, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending
-        }));
-        scene.add(starField);
-
-        const geometry = new RoundedBoxGeometry(SETTINGS.cubeSize, SETTINGS.cubeSize, SETTINGS.cubeSize, 4, 0.1);
-        const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2, metalness: 0.8 });
-
-        function createMaterial(color) {
-            return new THREE.MeshStandardMaterial({
-                color: color, roughness: 0.1, metalness: 0.5, emissive: color, emissiveIntensity: 0.2
-            });
+        // Space Background
+        const meteors = [];
+        function addMeteor() {
+            const g = new THREE.CapsuleGeometry(0.02, 0.6, 4, 8);
+            const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x00f3ff, transparent: true, opacity: 0.7 }));
+            m.position.set((Math.random()-0.5)*60, 25, (Math.random()-0.5)*60);
+            m.rotation.z = Math.PI/4;
+            scene.add(m);
+            meteors.push({ mesh: m, speed: 0.2 + Math.random()*0.3 });
         }
 
-        function getMaterials(x, y, z) {
-            const mats = Array(6).fill(baseMaterial);
-            if (x === 1) mats[0] = createMaterial(SETTINGS.colors.R);
-            if (x === -1) mats[1] = createMaterial(SETTINGS.colors.L);
-            if (y === 1) mats[2] = createMaterial(SETTINGS.colors.U);
-            if (y === -1) mats[3] = createMaterial(SETTINGS.colors.D);
-            if (z === 1) mats[4] = createMaterial(SETTINGS.colors.F);
-            if (z === -1) mats[5] = createMaterial(SETTINGS.colors.B);
-            return mats;
-        }
-
+        const cubies = [];
+        const palette = [0x00f3ff, 0xff0055, 0xffffff, 0xffaa00, 0x00ff66, 0xbc13fe];
+        const geom = new RoundedBoxGeometry(1, 1, 1, 6, 0.12);
         for (let x = -1; x <= 1; x++) {
             for (let y = -1; y <= 1; y++) {
                 for (let z = -1; z <= 1; z++) {
-                    const mesh = new THREE.Mesh(geometry, getMaterials(x, y, z));
-                    mesh.position.set(x * (1.05), y * (1.05), z * (1.05));
-                    scene.add(mesh);
-                    cubies.push(mesh);
+                    const mats = Array(6).fill().map(() => new THREE.MeshPhysicalMaterial({ color: 0x050505, roughness: 0.1, metalness: 0.8 }));
+                    const cube = new THREE.Mesh(geom, mats);
+                    const paint = (idx, color) => { mats[idx].color.set(color); mats[idx].emissive.set(color); mats[idx].emissiveIntensity = 1.2; };
+                    if (x === 1) paint(0, palette[0]); if (x === -1) paint(1, palette[1]);
+                    if (y === 1) paint(2, palette[2]); if (y === -1) paint(3, palette[3]);
+                    if (z === 1) paint(4, palette[4]); if (z === -1) paint(5, palette[5]);
+                    cube.position.set(x * 1.06, y * 1.06, z * 1.06);
+                    scene.add(cube); cubies.push(cube);
                 }
             }
         }
 
-        const pivot = new THREE.Object3D();
-        scene.add(pivot);
+        const STATE = { busy: false, history: [], moves: 0, shuffling: false };
+        const pivot = new THREE.Object3D(); scene.add(pivot);
 
-        // Slider Listeners
-        const bSlider = document.getElementById('brightness-slider');
-        const zSlider = document.getElementById('zoom-slider');
-
-        bSlider.addEventListener('input', (e) => {
-            bloomPass.strength = parseFloat(e.target.value);
-        });
-
-        zSlider.addEventListener('input', (e) => {
-            const val = parseFloat(e.target.value);
-            camera.position.setLength(val);
-        });
-
-        function updateTimer() {
-            if (!STATE.gameActive) return;
-            const now = Date.now();
-            const diff = Math.floor((now - STATE.startTime) / 1000);
-            const m = Math.floor(diff / 60).toString().padStart(2, '0');
-            const s = (diff % 60).toString().padStart(2, '0');
-            document.getElementById('timer').textContent = `${m}:${s}`;
-        }
-
-        function startGame() {
-            if (STATE.gameActive) return;
-            STATE.gameActive = true;
-            STATE.startTime = Date.now();
-            STATE.moves = 0;
-            document.getElementById('move-count').innerText = '0';
-            if (STATE.timerInterval) clearInterval(STATE.timerInterval);
-            STATE.timerInterval = setInterval(updateTimer, 1000);
-            controls.autoRotate = false;
-        }
-
-        function stopGame(won = false) {
-            STATE.gameActive = false;
-            clearInterval(STATE.timerInterval);
-            if (won) {
-                playSound('win');
-                document.getElementById('final-time').innerText = document.getElementById('timer').textContent;
-                document.getElementById('win-modal').classList.add('active');
-                createExplosion();
-                controls.autoRotate = true;
-            }
-        }
-
-        async function rotateLayer(axis, index, direction, speed = SETTINGS.animSpeed, isSetup = false) {
-            if (STATE.isAnimating) return;
-            STATE.isAnimating = true;
-            const targetCubies = [];
-            const coordinate = index * (SETTINGS.cubeSize + SETTINGS.spacing);
-            cubies.forEach(cube => {
-                if (Math.abs(cube.position[axis] - coordinate) < 0.1) {
-                    targetCubies.push(cube);
-                }
-            });
-            pivot.rotation.set(0,0,0);
-            targetCubies.forEach(c => pivot.attach(c));
-            const targetRot = (Math.PI / 2) * direction * -1;
-            if (!isSetup) playSound('move');
-            await new Promise(resolve => {
-                const start = performance.now();
+        window.rotateLayer = async function(axis, idx, dir, speed=250, record=true) {
+            if (STATE.busy) return; STATE.busy = true;
+            const target = idx * 1.06;
+            const group = cubies.filter(c => Math.abs(c.position[axis] - target) < 0.1);
+            pivot.rotation.set(0,0,0); pivot.updateMatrixWorld();
+            group.forEach(c => pivot.attach(c));
+            const start = performance.now();
+            const goal = (Math.PI/2) * dir * -1;
+            await new Promise(res => {
                 function loop(now) {
-                    const p = Math.min((now - start) / speed, 1);
-                    const ease = isSetup ? p : 1 - Math.pow(1 - p, 4);
-                    pivot.rotation[axis] = targetRot * ease;
-                    if (p < 1) requestAnimationFrame(loop);
-                    else resolve();
+                    const t = Math.min((now-start)/speed, 1);
+                    pivot.rotation[axis] = goal * (1 - Math.pow(1 - t, 4));
+                    if(t < 1) requestAnimationFrame(loop); else res();
                 }
-                loop(start);
+                requestAnimationFrame(loop);
             });
             pivot.updateMatrixWorld();
-            targetCubies.forEach(c => {
+            group.forEach(c => {
                 scene.attach(c);
-                c.position.round();
-                c.rotation.set(
-                    Math.round(c.rotation.x / (Math.PI/2)) * (Math.PI/2),
-                    Math.round(c.rotation.y / (Math.PI/2)) * (Math.PI/2),
-                    Math.round(c.rotation.z / (Math.PI/2)) * (Math.PI/2)
-                );
-                c.updateMatrixWorld();
+                ['x','y','z'].forEach(a => {
+                    c.position[a] = Math.round(c.position[a]/1.06)*1.06;
+                    c.rotation[a] = Math.round(c.rotation[a]/(Math.PI/2))*(Math.PI/2);
+                });
             });
-            if (!isSetup) {
-                moveHistory.push({ axis, index, direction });
-                if(!STATE.isShuffling) {
-                    STATE.moves++;
-                    document.getElementById('move-count').innerText = STATE.moves;
-                    if (!STATE.gameActive) startGame();
-                }
-            }
-            STATE.isAnimating = false;
-        }
+            if(record) { STATE.history.push({axis, idx, dir}); STATE.moves++; document.getElementById('m-count').innerText = STATE.moves; }
+            STATE.busy = false;
+            if(!STATE.shuffling && STATE.history.length === 0 && STATE.moves > 0) showVictory();
+        };
 
-        async function shuffle() {
-            if (STATE.isAnimating || STATE.isSolving) return;
-            STATE.isShuffling = true;
-            moveHistory = [];
-            STATE.moves = 0;
-            document.getElementById('timer').textContent = "00:00";
-            document.getElementById('win-modal').classList.remove('active');
-            controls.autoRotate = false;
-            const axes = ['x', 'y', 'z'];
-            const indices = [-1, 0, 1];
-            const dirs = [1, -1];
-            for (let i = 0; i < 20; i++) {
-                const axis = axes[Math.floor(Math.random() * axes.length)];
-                const index = indices[Math.floor(Math.random() * indices.length)];
-                const dir = dirs[Math.floor(Math.random() * dirs.length)];
-                moveHistory.push({ axis, index, direction: dir });
-                await rotateLayer(axis, index, dir, SETTINGS.shuffleSpeed, true);
-            }
-            STATE.isShuffling = false;
-            startGame();
-        }
-
-        async function solve() {
-            if (STATE.isAnimating || moveHistory.length === 0 || STATE.isShuffling) return;
-            STATE.isSolving = true;
-            while (moveHistory.length > 0) {
-                const move = moveHistory.pop();
-                await rotateLayer(move.axis, move.index, move.direction * -1, 100, true);
-            }
-            STATE.isSolving = false;
-            stopGame(true);
-        }
-
-        const explosionParts = [];
-        const expMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
-        function createExplosion() {
-            for(let i=0; i<50; i++) {
-                const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), expMat);
-                mesh.vel = new THREE.Vector3((Math.random()-0.5), (Math.random()-0.5), (Math.random()-0.5)).normalize().multiplyScalar(0.2);
-                scene.add(mesh);
-                explosionParts.push(mesh);
-            }
-        }
-
-        document.getElementById('btn-shuffle').addEventListener('click', shuffle);
-        document.getElementById('btn-solve').addEventListener('click', solve);
-        document.querySelectorAll('button[data-axis]').forEach(btn => {
-            btn.addEventListener('click', () => {
-                rotateLayer(btn.dataset.axis, parseInt(btn.dataset.layer), parseInt(btn.dataset.dir));
+        function showVictory() {
+            const v = document.getElementById('victory'); v.classList.add('active');
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            [523, 659, 783, 1046].forEach((f, i) => {
+                const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+                o.frequency.value = f; g.gain.setValueAtTime(0.1, audioCtx.currentTime + i*0.1);
+                g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i*0.1 + 0.5);
+                o.connect(g); g.connect(audioCtx.destination); o.start(audioCtx.currentTime + i*0.1); o.stop(audioCtx.currentTime + i*0.1 + 0.5);
             });
-        });
+            setTimeout(() => v.classList.remove('active'), 3000);
+            STATE.moves = 0; document.getElementById('m-count').innerText = "0";
+        }
 
-        window.addEventListener('keydown', (e) => {
-            if (STATE.isAnimating || STATE.isShuffling || STATE.isSolving) return;
-            switch(e.key.toLowerCase()) {
-                case 'q': rotateLayer('x', -1, 1); break;
-                case 'w': rotateLayer('x', 1, 1); break;
-                case 'a': rotateLayer('y', -1, 1); break;
-                case 's': rotateLayer('y', 1, 1); break;
-                case 'z': rotateLayer('z', -1, 1); break;
-                case 'x': rotateLayer('z', 1, 1); break;
-            }
-        });
+        window.shuffleCube = async (n) => { 
+            STATE.shuffling = true; 
+            document.querySelectorAll('.cyber-panel').forEach(p => p.classList.remove('active'));
+            for(let i=0; i<n; i++) await rotateLayer(['x','y','z'][Math.floor(Math.random()*3)], Math.floor(Math.random()*3)-1, Math.random()>0.5?1:-1, 80); 
+            STATE.shuffling = false; 
+        };
 
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            composer.setSize(window.innerWidth, window.innerHeight);
-        });
+        document.getElementById('solve-btn').onclick = async () => { while(STATE.history.length > 0) { const m = STATE.history.pop(); await rotateLayer(m.axis, m.idx, m.dir*-1, 100, false); } showVictory(); };
+        document.getElementById('btn-set').onclick = () => { document.getElementById('pan-lvl').classList.remove('active'); document.getElementById('pan-set').classList.toggle('active'); };
+        document.getElementById('btn-lvl').onclick = () => { document.getElementById('pan-set').classList.remove('active'); document.getElementById('pan-lvl').classList.toggle('active'); };
+        document.getElementById('bloom-in').oninput = (e) => bloom.strength = e.target.value;
+        document.getElementById('zoom-in').oninput = (e) => camera.position.setLength(e.target.value);
 
         function animate() {
-            requestAnimationFrame(animate);
-            controls.update();
-            starField.rotation.y += 0.0005;
-            for(let i = explosionParts.length-1; i>=0; i--) {
-                const p = explosionParts[i];
-                p.position.add(p.vel);
-                p.scale.multiplyScalar(0.95);
-                if(p.scale.x < 0.01) { scene.remove(p); explosionParts.splice(i, 1); }
+            requestAnimationFrame(animate); controls.update();
+            if(Math.random() < 0.04) addMeteor();
+            for(let i=meteors.length-1; i>=0; i--) {
+                meteors[i].mesh.position.y -= meteors[i].speed; meteors[i].mesh.position.x += meteors[i].speed;
+                meteors[i].mesh.material.opacity -= 0.008;
+                if(meteors[i].mesh.position.y < -25) { scene.remove(meteors[i].mesh); meteors.splice(i, 1); }
             }
             composer.render();
         }
         animate();
+        window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
     </script>
 </body>
 </html>
