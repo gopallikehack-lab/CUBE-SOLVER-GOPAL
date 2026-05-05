@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Neon Rubik's Cube ~Gopal's project (Gp_Era) </title>
+    <title>Neon Rubik's Cube ~ GpSir_Era </title>
     <style>
         :root {
             --primary: #00f3ff;
@@ -88,6 +88,82 @@
             filter: drop-shadow(0 0 10px rgba(188, 19, 254, 0.5));
         }
 
+        /* Visual Controls with Hide/Show */
+        .visual-container {
+            position: absolute;
+            top: 50%;
+            right: 20px;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .visual-controls {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: all 0.3s ease;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .visual-controls.hidden {
+            opacity: 0;
+            transform: translateX(20px);
+            pointer-events: none;
+        }
+
+        .toggle-btn {
+            background: var(--glass);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            padding: 5px 12px;
+            font-size: 0.7rem;
+            border-radius: 20px;
+            cursor: pointer;
+            backdrop-filter: blur(5px);
+        }
+
+        .slider-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .slider-group label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        input[type=range] {
+            cursor: pointer;
+            width: 120px;
+        }
+
+        #instruction-text {
+            position: absolute;
+            top: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.6);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--primary);
+            font-size: 0.9rem;
+            color: var(--primary);
+            transition: opacity 1s;
+        }
+
         /* Controls */
         .controls-area {
             pointer-events: auto;
@@ -106,7 +182,6 @@
             border: 1px solid var(--border);
         }
 
-        /* Buttons */
         button {
             background: rgba(255, 255, 255, 0.1);
             border: 1px solid var(--border);
@@ -133,7 +208,6 @@
             box-shadow: 0 0 15px var(--secondary);
         }
 
-        /* Keyboard Hints */
         .keyboard-hints {
             font-size: 0.75rem;
             color: #666;
@@ -151,7 +225,6 @@
             font-family: monospace;
         }
 
-        /* Axis Controls */
         .grid-controls {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -162,7 +235,6 @@
             font-size: 0.7rem;
         }
 
-        /* Win Modal */
         #win-modal {
             position: absolute;
             top: 50%;
@@ -184,17 +256,12 @@
             pointer-events: auto;
             transform: translate(-50%, -50%) scale(1);
         }
-        .win-title {
-            font-size: 3rem;
-            color: var(--primary);
-            margin: 0 0 10px;
-            text-transform: uppercase;
-        }
 
         @media (max-width: 768px) {
             .hide-mobile { display: none; }
             h1 { font-size: 1.2rem; }
             .controls-area { flex-direction: column; align-items: center; }
+            .visual-container { right: 10px; scale: 0.8; }
         }
     </style>
     
@@ -211,9 +278,11 @@
     <div id="canvas-container"></div>
 
     <div id="hud">
+        <div id="instruction-text">Adjust to change the frame by Zoom in or Out</div>
+
         <div class="top-bar">
             <div>
-                <h1>Neon Cube</h1>
+                <h1>Neon Cube by GpSir_Era</h1>
                 <div style="font-size: 0.8rem; opacity: 0.6;">Interactive 3D Puzzle</div>
             </div>
             <div class="stats-panel">
@@ -225,8 +294,21 @@
             </div>
         </div>
 
+        <div class="visual-container">
+            <button class="toggle-btn" id="toggle-visuals">VISUALS ▲</button>
+            <div class="visual-controls" id="visual-panel">
+                <div class="slider-group">
+                    <label>Brightness</label>
+                    <input type="range" id="brightness-slider" min="0.1" max="3" step="0.1" value="1.2">
+                </div>
+                <div class="slider-group">
+                    <label>Zoom</label>
+                    <input type="range" id="zoom-slider" min="3" max="15" step="0.1" value="8">
+                </div>
+            </div>
+        </div>
+
         <div class="controls-area">
-            <!-- Left: Actions -->
             <div class="control-panel">
                 <div style="display:flex; gap:10px; margin-bottom:10px;">
                     <button id="btn-shuffle">SHUFFLE</button>
@@ -239,7 +321,6 @@
                 </div>
             </div>
 
-            <!-- Right: Manual Controls -->
             <div class="control-panel">
                 <div style="text-align:center; margin-bottom:5px; font-size:0.7rem; color:#aaa; text-transform:uppercase;">Manual Override</div>
                 <div class="grid-controls">
@@ -260,7 +341,7 @@
     </div>
 
     <div id="win-modal">
-        <h2 class="win-title">SOLVED!</h2>
+        <h2 class="win-title" style="font-size: 3rem; color: var(--primary); margin: 0 0 10px; text-transform: uppercase;">SOLVED!</h2>
         <p>Your Time: <span id="final-time">00:00</span></p>
         <button onclick="document.getElementById('win-modal').classList.remove('active')">PLAY AGAIN</button>
     </div>
@@ -273,7 +354,20 @@
         import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
         import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
-        // --- Game State ---
+        // Timer for instruction
+        setTimeout(() => {
+            const instr = document.getElementById('instruction-text');
+            if(instr) instr.style.opacity = '0';
+        }, 15000);
+
+        // Toggle UI Script
+        const toggleBtn = document.getElementById('toggle-visuals');
+        const visualPanel = document.getElementById('visual-panel');
+        toggleBtn.addEventListener('click', () => {
+            visualPanel.classList.toggle('hidden');
+            toggleBtn.textContent = visualPanel.classList.contains('hidden') ? 'VISUALS ▼' : 'VISUALS ▲';
+        });
+
         const STATE = {
             moves: 0,
             isSolving: false,
@@ -291,29 +385,25 @@
             shuffleSpeed: 80,
             colors: {
                 base: 0x050505,
-                R: 0xff0055, // Red
-                L: 0xffaa00, // Orange
-                U: 0xffffff, // White
-                D: 0xffd500, // Yellow
-                F: 0x00ffaa, // Green
-                B: 0x00aaff  // Blue
+                R: 0xff0055, 
+                L: 0xffaa00, 
+                U: 0xffffff, 
+                D: 0xffd500, 
+                F: 0x00ffaa, 
+                B: 0x00aaff  
             }
         };
 
         let moveHistory = [];
         const cubies = [];
-
-        // --- Audio System ---
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         
         function playSound(type) {
             if (audioCtx.state === 'suspended') audioCtx.resume();
             const osc = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
-            
             osc.connect(gainNode);
             gainNode.connect(audioCtx.destination);
-
             if (type === 'move') {
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(150, audioCtx.currentTime);
@@ -339,7 +429,6 @@
             }
         }
 
-        // --- Scene Setup ---
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
         scene.fog = new THREE.FogExp2(0x050510, 0.035);
@@ -358,14 +447,11 @@
         controls.autoRotateSpeed = 0.5;
         controls.enablePan = false;
 
-        // --- Post Processing ---
         const composer = new EffectComposer(renderer);
         composer.addPass(new RenderPass(scene, camera));
-        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.5, 0.4, 0.85);
-        bloomPass.strength = 1.2;
+        const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.4, 0.85);
         composer.addPass(bloomPass);
 
-        // --- Lighting ---
         scene.add(new THREE.AmbientLight(0xffffff, 0.1));
         const lights = [
             { pos: [10, 0, 0], col: 0xff0055 },
@@ -380,7 +466,6 @@
             scene.add(light);
         });
 
-        // --- Starfield ---
         const particlesGeometry = new THREE.BufferGeometry();
         const posArray = new Float32Array(1500 * 3);
         for(let i = 0; i < 1500 * 3; i++) posArray[i] = (Math.random() - 0.5) * 40;
@@ -390,7 +475,6 @@
         }));
         scene.add(starField);
 
-        // --- Cube Geometry ---
         const geometry = new RoundedBoxGeometry(SETTINGS.cubeSize, SETTINGS.cubeSize, SETTINGS.cubeSize, 4, 0.1);
         const baseMaterial = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.2, metalness: 0.8 });
 
@@ -422,9 +506,21 @@
             }
         }
 
-        // --- Core Logic ---
         const pivot = new THREE.Object3D();
         scene.add(pivot);
+
+        // Slider Listeners
+        const bSlider = document.getElementById('brightness-slider');
+        const zSlider = document.getElementById('zoom-slider');
+
+        bSlider.addEventListener('input', (e) => {
+            bloomPass.strength = parseFloat(e.target.value);
+        });
+
+        zSlider.addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            camera.position.setLength(val);
+        });
 
         function updateTimer() {
             if (!STATE.gameActive) return;
@@ -461,22 +557,17 @@
         async function rotateLayer(axis, index, direction, speed = SETTINGS.animSpeed, isSetup = false) {
             if (STATE.isAnimating) return;
             STATE.isAnimating = true;
-
             const targetCubies = [];
             const coordinate = index * (SETTINGS.cubeSize + SETTINGS.spacing);
-
             cubies.forEach(cube => {
                 if (Math.abs(cube.position[axis] - coordinate) < 0.1) {
                     targetCubies.push(cube);
                 }
             });
-
             pivot.rotation.set(0,0,0);
             targetCubies.forEach(c => pivot.attach(c));
-
             const targetRot = (Math.PI / 2) * direction * -1;
             if (!isSetup) playSound('move');
-
             await new Promise(resolve => {
                 const start = performance.now();
                 function loop(now) {
@@ -488,7 +579,6 @@
                 }
                 loop(start);
             });
-
             pivot.updateMatrixWorld();
             targetCubies.forEach(c => {
                 scene.attach(c);
@@ -500,8 +590,6 @@
                 );
                 c.updateMatrixWorld();
             });
-
-            // LOGIC FIX: Only add to history if it's NOT a setup move (Solver uses setup moves to undo)
             if (!isSetup) {
                 moveHistory.push({ axis, index, direction });
                 if(!STATE.isShuffling) {
@@ -510,60 +598,42 @@
                     if (!STATE.gameActive) startGame();
                 }
             }
-
             STATE.isAnimating = false;
         }
-
-        // --- Shuffle & Solve Logic ---
 
         async function shuffle() {
             if (STATE.isAnimating || STATE.isSolving) return;
             STATE.isShuffling = true;
-            
-            // Reset
             moveHistory = [];
             STATE.moves = 0;
             document.getElementById('timer').textContent = "00:00";
             document.getElementById('win-modal').classList.remove('active');
             controls.autoRotate = false;
-
             const axes = ['x', 'y', 'z'];
             const indices = [-1, 0, 1];
             const dirs = [1, -1];
-
-            // MAIN FIX IS HERE: We manually push to history, then animate
             for (let i = 0; i < 20; i++) {
                 const axis = axes[Math.floor(Math.random() * axes.length)];
                 const index = indices[Math.floor(Math.random() * indices.length)];
                 const dir = dirs[Math.floor(Math.random() * dirs.length)];
-                
-                // 1. Add to history so Solver knows about it
                 moveHistory.push({ axis, index, direction: dir });
-                
-                // 2. Perform rotation (isSetup=true to prevent double recording inside function)
                 await rotateLayer(axis, index, dir, SETTINGS.shuffleSpeed, true);
             }
-
             STATE.isShuffling = false;
-            startGame(); // Start timer after shuffle
+            startGame();
         }
 
         async function solve() {
             if (STATE.isAnimating || moveHistory.length === 0 || STATE.isShuffling) return;
             STATE.isSolving = true;
-            
-            // Reverse moves from history
             while (moveHistory.length > 0) {
                 const move = moveHistory.pop();
-                // We use isSetup=true so these undo moves aren't added to history again
                 await rotateLayer(move.axis, move.index, move.direction * -1, 100, true);
             }
-
             STATE.isSolving = false;
             stopGame(true);
         }
 
-        // --- Explosion Effect ---
         const explosionParts = [];
         const expMat = new THREE.MeshBasicMaterial({ color: 0x00f3ff });
         function createExplosion() {
@@ -575,10 +645,8 @@
             }
         }
 
-        // --- Event Listeners ---
         document.getElementById('btn-shuffle').addEventListener('click', shuffle);
         document.getElementById('btn-solve').addEventListener('click', solve);
-
         document.querySelectorAll('button[data-axis]').forEach(btn => {
             btn.addEventListener('click', () => {
                 rotateLayer(btn.dataset.axis, parseInt(btn.dataset.layer), parseInt(btn.dataset.dir));
@@ -608,15 +676,12 @@
             requestAnimationFrame(animate);
             controls.update();
             starField.rotation.y += 0.0005;
-            
             for(let i = explosionParts.length-1; i>=0; i--) {
                 const p = explosionParts[i];
                 p.position.add(p.vel);
                 p.scale.multiplyScalar(0.95);
                 if(p.scale.x < 0.01) { scene.remove(p); explosionParts.splice(i, 1); }
             }
-            
-            bloomPass.strength = 1.2 + Math.sin(Date.now() * 0.002) * 0.2;
             composer.render();
         }
         animate();
