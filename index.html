@@ -13,8 +13,6 @@
     --pink:#ff00ff;
     --blue:#00aaff;
     --purple:#bc13fe;
-    --glass:rgba(8,12,25,0.45);
-    --border:rgba(255,255,255,0.12);
 }
 
 *{
@@ -388,20 +386,16 @@ const light1 = new THREE.PointLight(0x00ffff, 40, 100); light1.position.set(10, 
 const light2 = new THREE.PointLight(0xff00ff, 30, 100); light2.position.set(-10, -10, -10);
 scene.add(new THREE.AmbientLight(0xffffff, 0.3), light1, light2);
 
-/* RESTORED BACKGROUND: STARFIELD */
+/* BACKGROUND EFFECTS */
 const stars = new THREE.BufferGeometry();
-const starCount = 4000;
 const starPos = [];
-for(let i=0;i<starCount;i++){
-    starPos.push((Math.random()-0.5)*200);
-    starPos.push((Math.random()-0.5)*200);
-    starPos.push((Math.random()-0.5)*200);
+for(let i=0;i<4000;i++){
+    starPos.push((Math.random()-0.5)*200, (Math.random()-0.5)*200, (Math.random()-0.5)*200);
 }
 stars.setAttribute('position', new THREE.Float32BufferAttribute(starPos,3));
 const starField = new THREE.Points(stars, new THREE.PointsMaterial({color:0x00ffff, size:0.15}));
 scene.add(starField);
 
-/* RESTORED BACKGROUND: METEORS */
 const meteors = [];
 function addMeteor(){
     const g = new THREE.CapsuleGeometry(0.03,0.7,4,8);
@@ -412,7 +406,7 @@ function addMeteor(){
     meteors.push({mesh:m, speed:0.2 + Math.random()*0.4});
 }
 
-// Timer State
+// Timer Logic
 let startTime, timerInterval;
 let timerRunning = false;
 
@@ -433,6 +427,7 @@ function resetStats() {
     document.getElementById('t-count').innerText = "00:00";
     document.getElementById('m-count').innerText = "0";
     STATE.moves = 0;
+    STATE.history = []; // Clear history on new shuffle
 }
 
 function updateTimer() {
@@ -496,6 +491,7 @@ window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
             c.rotation[a] = Math.round(c.rotation[a]/(Math.PI/2))*(Math.PI/2);
         });
     });
+    
     if(record){
         STATE.history.push({axis, idx, dir});
         STATE.moves++;
@@ -507,18 +503,28 @@ window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
 window.shuffleCube = async (n) => {
     resetStats();
     document.getElementById('pan-lvl').classList.remove('active');
+    // We set record=true here so Auto Solve knows how to fix it
     for(let i=0; i<n; i++){
-        await rotateLayer(['x','y','z'][Math.floor(Math.random()*3)], Math.floor(Math.random()*3)-1, Math.random()>0.5?1:-1, 60, false);
+        const axis = ['x','y','z'][Math.floor(Math.random()*3)];
+        const idx = Math.floor(Math.random()*3)-1;
+        const dir = Math.random()>0.5?1:-1;
+        await rotateLayer(axis, idx, dir, 60, true);
     }
     startTimer();
 };
 
 document.getElementById('solve-btn').onclick = async () => {
-    if(STATE.busy) return;
+    if(STATE.busy || STATE.history.length === 0) return;
+    
+    // Reverse moves one by one
     while(STATE.history.length > 0){
         const m = STATE.history.pop();
         await rotateLayer(m.axis, m.idx, m.dir*-1, 100, false);
     }
+    
+    // Sync UI moves after solve
+    STATE.moves = 0;
+    document.getElementById('m-count').innerText = "0";
     stopTimer();
     showVictory();
 };
@@ -544,8 +550,6 @@ document.getElementById('zoom-in').oninput = e => camera.position.setLength(e.ta
 function animate(){
     requestAnimationFrame(animate);
     controls.update();
-
-    /* ANIMATE METEORS */
     if(Math.random()<0.04) addMeteor();
     for(let i=meteors.length-1;i>=0;i--){
         meteors[i].mesh.position.y -= meteors[i].speed;
@@ -556,9 +560,7 @@ function animate(){
             meteors.splice(i,1);
         }
     }
-
     starField.rotation.y += 0.0005;
-
     cubies.forEach((c, i) => {
         c.material.forEach(m => { 
             m.emissiveIntensity = 1.2 + Math.sin(performance.now()*0.003+i)*0.5; 
