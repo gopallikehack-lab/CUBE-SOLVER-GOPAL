@@ -54,7 +54,6 @@ canvas{
 }
 
 /* TOP HUD */
-
 #top-hud{
     position:absolute;
     top:20px;
@@ -91,7 +90,6 @@ canvas{
 }
 
 /* SIDE DOCK */
-
 #side-dock{
     position:absolute;
     left:25px;
@@ -143,7 +141,7 @@ canvas{
     gap:15px;
     min-width:220px;
     z-index:100;
-    background:rgba(8, 12, 25, 0.8);
+    background:rgba(8, 12, 25, 0.9);
     backdrop-filter:blur(18px);
     border:1px solid rgba(255,255,255,0.1);
 }
@@ -177,7 +175,6 @@ canvas{
 }
 
 /* BOTTOM AREA & STATS */
-
 #bottom-container {
     position: absolute;
     bottom: 25px;
@@ -219,46 +216,57 @@ canvas{
     gap:10px;
     padding:15px;
     border-radius:25px;
-    background:rgba(255,255,255,0.04);
+    background:rgba(0, 0, 0, 0.4);
     backdrop-filter:blur(15px);
-    border:1px solid rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.1);
 }
 
+/* HIGH-TECH GLOWING CONTROLLER BUTTONS */
 .key{
     width:60px;
     height:60px;
-    border:none;
     border-radius:15px;
-    background:rgba(255,255,255,0.05);
-    color:white;
+    border: 1px solid rgba(0, 255, 240, 0.3);
+    background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,255,240,0.02));
+    color: var(--neon);
     font-family:'Orbitron';
+    font-weight: 700;
     cursor:pointer;
-    transition:.2s;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    text-shadow: 0 0 8px var(--neon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .key:hover{
-    background:linear-gradient(135deg,var(--neon),var(--purple));
-    color:black;
-    transform:scale(1.1);
+    background: rgba(0, 255, 240, 0.15);
+    border-color: var(--neon);
+    color: #fff;
+    transform: scale(1.1) translateY(-2px);
+    box-shadow: 0 0 20px var(--neon), inset 0 0 10px var(--neon);
+    text-shadow: 0 0 15px #fff;
 }
 
 .btn-main{
     padding:20px 30px;
     border-radius:18px;
-    border:none;
-    color:var(--neon);
+    border: 1px solid var(--purple);
+    color: var(--purple);
     font-family:'Orbitron';
     font-weight:700;
     cursor:pointer;
     transition:.3s;
-    background:rgba(255,255,255,0.05);
+    background: rgba(188, 19, 254, 0.05);
     backdrop-filter:blur(15px);
-    border: 1px solid rgba(0, 255, 240, 0.2);
+    text-shadow: 0 0 10px var(--purple);
 }
 
 .btn-main:hover{
-    background:linear-gradient(135deg,var(--purple),var(--pink));
-    color:white;
+    background: var(--purple);
+    color: white;
+    box-shadow: 0 0 30px var(--purple);
     transform:translateY(-5px);
 }
 
@@ -380,6 +388,30 @@ const light1 = new THREE.PointLight(0x00ffff, 40, 100); light1.position.set(10, 
 const light2 = new THREE.PointLight(0xff00ff, 30, 100); light2.position.set(-10, -10, -10);
 scene.add(new THREE.AmbientLight(0xffffff, 0.3), light1, light2);
 
+/* RESTORED BACKGROUND: STARFIELD */
+const stars = new THREE.BufferGeometry();
+const starCount = 4000;
+const starPos = [];
+for(let i=0;i<starCount;i++){
+    starPos.push((Math.random()-0.5)*200);
+    starPos.push((Math.random()-0.5)*200);
+    starPos.push((Math.random()-0.5)*200);
+}
+stars.setAttribute('position', new THREE.Float32BufferAttribute(starPos,3));
+const starField = new THREE.Points(stars, new THREE.PointsMaterial({color:0x00ffff, size:0.15}));
+scene.add(starField);
+
+/* RESTORED BACKGROUND: METEORS */
+const meteors = [];
+function addMeteor(){
+    const g = new THREE.CapsuleGeometry(0.03,0.7,4,8);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({color:0x00ffff, transparent:true, opacity:0.8}));
+    m.position.set((Math.random()-0.5)*60, 25, (Math.random()-0.5)*60);
+    m.rotation.z = Math.PI/4;
+    scene.add(m);
+    meteors.push({mesh:m, speed:0.2 + Math.random()*0.4});
+}
+
 // Timer State
 let startTime, timerInterval;
 let timerRunning = false;
@@ -440,18 +472,14 @@ scene.add(pivot);
 
 window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
     if(STATE.busy) return;
-    
     STATE.busy = true;
     const target = idx * 1.06;
     const group = cubies.filter(c => Math.abs(c.position[axis] - target) < 0.1);
-    
     pivot.rotation.set(0,0,0);
     pivot.updateMatrixWorld();
     group.forEach(c => pivot.attach(c));
-
     const start = performance.now();
     const goal = (Math.PI/2) * dir * -1;
-
     await new Promise(res => {
         function loop(now){
             const t = Math.min((now-start)/speed, 1);
@@ -460,7 +488,6 @@ window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
         }
         requestAnimationFrame(loop);
     });
-
     pivot.updateMatrixWorld();
     group.forEach(c => {
         scene.attach(c);
@@ -469,7 +496,6 @@ window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
             c.rotation[a] = Math.round(c.rotation[a]/(Math.PI/2))*(Math.PI/2);
         });
     });
-
     if(record){
         STATE.history.push({axis, idx, dir});
         STATE.moves++;
@@ -479,14 +505,12 @@ window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
 };
 
 window.shuffleCube = async (n) => {
-    resetStats(); // Clear moves/time when level is clicked
+    resetStats();
     document.getElementById('pan-lvl').classList.remove('active');
-    
     for(let i=0; i<n; i++){
         await rotateLayer(['x','y','z'][Math.floor(Math.random()*3)], Math.floor(Math.random()*3)-1, Math.random()>0.5?1:-1, 60, false);
     }
-    
-    startTimer(); // Timer only starts after the LEVEL is selected and shuffle is done
+    startTimer();
 };
 
 document.getElementById('solve-btn').onclick = async () => {
@@ -505,7 +529,6 @@ function showVictory(){
     setTimeout(() => v.classList.remove('active'), 3000);
 }
 
-// UI Handlers
 document.getElementById('btn-set').onclick = () => {
     document.getElementById('pan-lvl').classList.remove('active');
     document.getElementById('pan-set').classList.toggle('active');
@@ -521,8 +544,25 @@ document.getElementById('zoom-in').oninput = e => camera.position.setLength(e.ta
 function animate(){
     requestAnimationFrame(animate);
     controls.update();
+
+    /* ANIMATE METEORS */
+    if(Math.random()<0.04) addMeteor();
+    for(let i=meteors.length-1;i>=0;i--){
+        meteors[i].mesh.position.y -= meteors[i].speed;
+        meteors[i].mesh.position.x += meteors[i].speed;
+        meteors[i].mesh.material.opacity -= 0.008;
+        if(meteors[i].mesh.position.y < -25){
+            scene.remove(meteors[i].mesh);
+            meteors.splice(i,1);
+        }
+    }
+
+    starField.rotation.y += 0.0005;
+
     cubies.forEach((c, i) => {
-        c.material.forEach(m => { m.emissiveIntensity = 1.2 + Math.sin(performance.now()*0.003+i)*0.5; });
+        c.material.forEach(m => { 
+            m.emissiveIntensity = 1.2 + Math.sin(performance.now()*0.003+i)*0.5; 
+        });
     });
     composer.render();
 }
