@@ -73,10 +73,7 @@ canvas{
     font-weight:900;
     letter-spacing:3px;
     color:var(--neon);
-    text-shadow:
-        0 0 10px var(--neon),
-        0 0 20px var(--neon),
-        0 0 40px var(--neon);
+    text-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon);
     animation:flicker 3s infinite alternate;
 }
 
@@ -91,27 +88,6 @@ canvas{
 @keyframes flicker{
     0%,18%,22%,25%,53%,57%,100%{ opacity:1; }
     20%,24%,55%{ opacity:.5; }
-}
-
-.stats-container{
-    display: flex;
-    gap: 15px;
-    pointer-events: auto;
-}
-
-.move-pill, .time-pill{
-    padding:14px 22px;
-    border-radius:20px;
-    color:var(--neon);
-    font-family:'Orbitron';
-    font-size: 0.9rem;
-    background:rgba(255,255,255,0.04);
-    backdrop-filter:blur(15px);
-    border:1px solid rgba(255,255,255,0.1);
-    box-shadow:0 0 20px rgba(0,255,255,0.15);
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
 /* SIDE DOCK */
@@ -147,7 +123,7 @@ canvas{
 
 .dock-btn:hover{
     transform:translateY(-5px) scale(1.08);
-    box-shadow: 0 0 20px var(--neon), 0 0 60px var(--purple);
+    box-shadow: 0 0 20px var(--neon), 0 0 40px var(--purple);
 }
 
 .contact-owner {
@@ -167,7 +143,7 @@ canvas{
     gap:15px;
     min-width:220px;
     z-index:100;
-    background:rgba(255,255,255,0.05);
+    background:rgba(8, 12, 25, 0.8);
     backdrop-filter:blur(18px);
     border:1px solid rgba(255,255,255,0.1);
 }
@@ -189,6 +165,7 @@ canvas{
     color:white;
     cursor:pointer;
     transition:.25s;
+    font-family: 'Orbitron';
     font-weight:700;
     background:rgba(255,255,255,0.05);
 }
@@ -199,35 +176,59 @@ canvas{
     box-shadow: 0 0 20px var(--purple);
 }
 
-/* BOTTOM AREA */
+/* BOTTOM AREA & STATS */
+
+#bottom-container {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    z-index: 100;
+}
+
+.stats-bar {
+    display: flex;
+    gap: 20px;
+}
+
+.stat-pill {
+    padding: 10px 20px;
+    border-radius: 15px;
+    background: rgba(0, 255, 240, 0.05);
+    border: 1px solid rgba(0, 255, 240, 0.2);
+    backdrop-filter: blur(10px);
+    color: var(--neon);
+    font-family: 'Orbitron';
+    font-size: 0.85rem;
+    text-shadow: 0 0 5px var(--neon);
+}
 
 #bottom-area{
-    position:absolute;
-    bottom:25px;
-    left:50%;
-    transform:translateX(-50%);
     display:flex;
     gap:25px;
     align-items:center;
-    z-index:100;
 }
 
 .grid-ctrl{
     display:grid;
     grid-template-columns:repeat(3,1fr);
-    gap:12px;
-    padding:18px;
-    border-radius:30px;
+    gap:10px;
+    padding:15px;
+    border-radius:25px;
     background:rgba(255,255,255,0.04);
     backdrop-filter:blur(15px);
     border:1px solid rgba(255,255,255,0.08);
 }
 
 .key{
-    width:65px;
-    height:65px;
+    width:60px;
+    height:60px;
     border:none;
-    border-radius:18px;
+    border-radius:15px;
     background:rgba(255,255,255,0.05);
     color:white;
     font-family:'Orbitron';
@@ -242,7 +243,7 @@ canvas{
 }
 
 .btn-main{
-    padding:20px 34px;
+    padding:20px 30px;
     border-radius:18px;
     border:none;
     color:var(--neon);
@@ -252,6 +253,7 @@ canvas{
     transition:.3s;
     background:rgba(255,255,255,0.05);
     backdrop-filter:blur(15px);
+    border: 1px solid rgba(0, 255, 240, 0.2);
 }
 
 .btn-main:hover{
@@ -288,21 +290,12 @@ canvas{
         ULTRA NEON CUBE
         <span>GOPAL X DEVLOPER</span>
     </div>
-
-    <div class="stats-container">
-        <div class="time-pill">
-            TIME: <span id="t-count">00:00</span>
-        </div>
-        <div class="move-pill">
-            MOVES: <span id="m-count">0</span>
-        </div>
-    </div>
 </div>
 
 <div id="side-dock">
-    <button class="dock-btn" id="btn-set">⚙️</button>
-    <button class="dock-btn" id="btn-lvl">📊</button>
-    <a href="https://t.me/Black_hats_ops" target="_blank" class="dock-btn contact-owner" title="CONTACT OWNER">
+    <button class="dock-btn" id="btn-set" title="Settings">⚙️</button>
+    <button class="dock-btn" id="btn-lvl" title="Levels">📊</button>
+    <a href="https://t.me/Black_hats_ops" target="_blank" class="dock-btn contact-owner" title="CONTACT OWNER IN TG">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--neon); filter:drop-shadow(0 0 5px var(--neon));">
             <path d="M22 2L11 13"></path>
             <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
@@ -311,9 +304,9 @@ canvas{
 </div>
 
 <div class="cyber-panel" id="pan-set">
-    <label>GLOW</label>
+    <label>GLOW INTENSITY</label>
     <input type="range" id="bloom-in" min="0.1" max="3" step="0.1" value="1.2">
-    <label>ZOOM</label>
+    <label>CAMERA ZOOM</label>
     <input type="range" id="zoom-in" min="8" max="25" step="0.5" value="15">
 </div>
 
@@ -323,19 +316,26 @@ canvas{
     <button class="lvl-btn" onclick="shuffleCube(50)">🔥 HARD</button>
 </div>
 
-<div id="bottom-area">
-    <div class="grid-ctrl">
-        <button class="key" onclick="rotateLayer('y', -1, 1)">L</button>
-        <button class="key" onclick="rotateLayer('y', 0, 1)">M</button>
-        <button class="key" onclick="rotateLayer('y', 1, -1)">R</button>
-        <button class="key" onclick="rotateLayer('x', -1, -1)">U</button>
-        <button class="key" onclick="rotateLayer('x', 0, 1)">E</button>
-        <button class="key" onclick="rotateLayer('x', 1, 1)">D</button>
-        <button class="key" onclick="rotateLayer('z', -1, 1)">F</button>
-        <button class="key" onclick="rotateLayer('z', 0, 1)">S</button>
-        <button class="key" onclick="rotateLayer('z', 1, -1)">B</button>
+<div id="bottom-container">
+    <div class="stats-bar">
+        <div class="stat-pill">TIME: <span id="t-count">00:00</span></div>
+        <div class="stat-pill">MOVES: <span id="m-count">0</span></div>
     </div>
-    <button class="btn-main" id="solve-btn">SOLVE</button>
+
+    <div id="bottom-area">
+        <div class="grid-ctrl">
+            <button class="key" onclick="rotateLayer('y', -1, 1)">L</button>
+            <button class="key" onclick="rotateLayer('y', 0, 1)">M</button>
+            <button class="key" onclick="rotateLayer('y', 1, -1)">R</button>
+            <button class="key" onclick="rotateLayer('x', -1, -1)">U</button>
+            <button class="key" onclick="rotateLayer('x', 0, 1)">E</button>
+            <button class="key" onclick="rotateLayer('x', 1, 1)">D</button>
+            <button class="key" onclick="rotateLayer('z', -1, 1)">F</button>
+            <button class="key" onclick="rotateLayer('z', 0, 1)">S</button>
+            <button class="key" onclick="rotateLayer('z', 1, -1)">B</button>
+        </div>
+        <button class="btn-main" id="solve-btn">AUTO SOLVE</button>
+    </div>
 </div>
 
 <div id="victory">SOLVED!</div>
@@ -380,12 +380,12 @@ const light1 = new THREE.PointLight(0x00ffff, 40, 100); light1.position.set(10, 
 const light2 = new THREE.PointLight(0xff00ff, 30, 100); light2.position.set(-10, -10, -10);
 scene.add(new THREE.AmbientLight(0xffffff, 0.3), light1, light2);
 
-// Timer Logic
+// Timer State
 let startTime, timerInterval;
 let timerRunning = false;
 
 function startTimer() {
-    if (timerRunning) return;
+    if (timerRunning) clearInterval(timerInterval);
     timerRunning = true;
     startTime = Date.now();
     timerInterval = setInterval(updateTimer, 1000);
@@ -396,9 +396,11 @@ function stopTimer() {
     clearInterval(timerInterval);
 }
 
-function resetTimer() {
+function resetStats() {
     stopTimer();
     document.getElementById('t-count').innerText = "00:00";
+    document.getElementById('m-count').innerText = "0";
+    STATE.moves = 0;
 }
 
 function updateTimer() {
@@ -438,7 +440,6 @@ scene.add(pivot);
 
 window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
     if(STATE.busy) return;
-    if(record && !timerRunning) startTimer(); // Start clock on first move
     
     STATE.busy = true;
     const target = idx * 1.06;
@@ -478,14 +479,18 @@ window.rotateLayer = async function(axis, idx, dir, speed=250, record=true){
 };
 
 window.shuffleCube = async (n) => {
-    resetTimer();
+    resetStats(); // Clear moves/time when level is clicked
+    document.getElementById('pan-lvl').classList.remove('active');
+    
     for(let i=0; i<n; i++){
-        await rotateLayer(['x','y','z'][Math.floor(Math.random()*3)], Math.floor(Math.random()*3)-1, Math.random()>0.5?1:-1, 80);
+        await rotateLayer(['x','y','z'][Math.floor(Math.random()*3)], Math.floor(Math.random()*3)-1, Math.random()>0.5?1:-1, 60, false);
     }
-    startTimer(); // Timer starts after shuffle finishes
+    
+    startTimer(); // Timer only starts after the LEVEL is selected and shuffle is done
 };
 
 document.getElementById('solve-btn').onclick = async () => {
+    if(STATE.busy) return;
     while(STATE.history.length > 0){
         const m = STATE.history.pop();
         await rotateLayer(m.axis, m.idx, m.dir*-1, 100, false);
@@ -501,8 +506,15 @@ function showVictory(){
 }
 
 // UI Handlers
-document.getElementById('btn-set').onclick = () => document.getElementById('pan-set').classList.toggle('active');
-document.getElementById('btn-lvl').onclick = () => document.getElementById('pan-lvl').classList.toggle('active');
+document.getElementById('btn-set').onclick = () => {
+    document.getElementById('pan-lvl').classList.remove('active');
+    document.getElementById('pan-set').classList.toggle('active');
+};
+document.getElementById('btn-lvl').onclick = () => {
+    document.getElementById('pan-set').classList.remove('active');
+    document.getElementById('pan-lvl').classList.toggle('active');
+};
+
 document.getElementById('bloom-in').oninput = e => bloom.strength = e.target.value;
 document.getElementById('zoom-in').oninput = e => camera.position.setLength(e.target.value);
 
